@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>數學小樂園</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", "Comic Sans MS", sans-serif;
+    min-height: 100vh; padding: 10px; color: #2b3a4a;
+    background: linear-gradient(135deg, #e0f7ff 0%, #fff3e0 100%);
+  }
+  .container {
+    max-width: 640px; margin: 0 auto;
+    background: rgba(255,255,255,0.92);
+    padding: 20px; border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+  }
+  h1 { color: #ff6347; font-size: 2.1em; margin-bottom: 14px; text-align: center; }
+  .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-menu {
+    display: block; padding: 20px 12px; font-size: 20px; border: none;
+    border-radius: 20px; cursor: pointer; color: #fff; font-weight: bold;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.12);
+    min-height: 88px;
+  }
+  .btn-menu:hover { transform: scale(1.02); }
+  .btn-menu:active { transform: scale(0.97); }
+  .b-num { background: #ff9f43; }
+  .b-count { background: #54a0ff; }
+  .b-add { background: #10ac84; }
+  .b-cmp { background: #ee5253; }
+  .btn-back {
+    display: inline-block; margin-top: 22px; padding: 14px 28px;
+    background: #888; color: #fff; border: none; border-radius: 20px;
+    font-size: 18px; cursor: pointer; font-weight: bold;
+  }
+  .hidden { display: none; }
+  .grid {
+    display: grid; gap: 10px; margin-top: 14px;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .cell {
+    padding: 18px 6px; background: #fff; border: 2px solid #ffd166;
+    border-radius: 16px; cursor: pointer; font-size: 30px; text-align: center;
+    transition: transform .1s, background .2s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+  }
+  .cell:hover { background: #fff8e1; transform: scale(1.04); }
+  .cell:active { transform: scale(0.96); }
+  .cell .num { font-size: 34px; font-weight: 800; color: #ff6347; display: block; }
+  .cell .dots { font-size: 18px; letter-spacing: 2px; display: block; margin-top: 4px; }
+  .cell .fruit { font-size: 28px; }
+  .question {
+    margin: 16px 0; padding: 18px; background: #e8f5ff;
+    border: 2px dashed #54a0ff; border-radius: 18px;
+    font-size: 32px; font-weight: bold; color: #2b3a4a; text-align: center;
+  }
+  .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
+  .opt {
+    padding: 20px; background: #fff; border: 2px solid #ccc; border-radius: 18px;
+    font-size: 30px; font-weight: bold; text-align: center; cursor: pointer;
+    transition: transform .1s, background .15s;
+  }
+  .opt:hover { background: #fffbe8; border-color: #ffd166; }
+  .opt:active { transform: scale(0.96); }
+  .opt.right { background: #d4f7d4; border-color: #10ac84; }
+  .opt.wrong { background: #ffd6d6; border-color: #ee5253; }
+  .feedback {
+    margin-top: 14px; padding: 12px; border-radius: 14px;
+    font-size: 20px; font-weight: bold; text-align: center;
+    background: #f2f4f7; color: #6b7c8d; min-height: 48px;
+  }
+  .feedback.good { background: #d4f7d4; color: #0a7a5a; }
+  .feedback.bad { background: #ffd6d6; color: #a02828; }
+  @media (max-width: 600px) {
+    .container { padding: 14px; }
+    h1 { font-size: 1.7em; }
+    .btn-menu { font-size: 16px; padding: 14px 8px; min-height: 72px; }
+    .grid { grid-template-columns: repeat(3, 1fr); }
+    .grid-3, .grid-4 { grid-template-columns: repeat(3, 1fr); }
+    .cell { font-size: 24px; padding: 12px 4px; }
+    .cell .num { font-size: 26px; }
+    .question { font-size: 24px; padding: 14px; }
+    .opt { font-size: 24px; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="menu">
+  <h1>🔢 數學小樂園</h1>
+  <div class="menu">
+    <button class="btn-menu b-num" onclick="showPage('num')">1️⃣ 數字認讀</button>
+    <button class="btn-menu b-count" onclick="showPage('count')">🍎 點數配對</button>
+    <button class="btn-menu b-add" onclick="showPage('add')">➕ 加法</button>
+    <button class="btn-menu b-cmp" onclick="showPage('cmp')">⚖️ 比大小</button>
+  </div>
+  <div class="btn-back" onclick="goBack()">🏠 回選單</div>
+</div>
+
+<div class="container hidden" id="num">
+  <h1>1️⃣ 數字認讀</h1>
+  <div class="question" id="num-q">按下面的數字聽發音 👇</div>
+  <div class="grid" id="num-grid"></div>
+  <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
+</div>
+
+<div class="container hidden" id="count">
+  <h1>🍎 點數配對</h1>
+  <div class="question">數一數下面幾個水果？👇</div>
+  <div class="question" id="count-display">🍊🍊🍊</div>
+  <div class="options" id="count-opts"></div>
+  <div class="feedback" id="count-fb">按一個數字看看是否正確</div>
+  <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
+</div>
+
+<div class="container hidden" id="add">
+  <h1>➕ 加法</h1>
+  <div class="question" id="add-q">2 + 3 = ?</div>
+  <div class="options" id="add-opts"></div>
+  <div class="feedback" id="add-fb">按一個答案看看是否正確</div>
+  <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
+</div>
+
+<div class="container hidden" id="cmp">
+  <h1>⚖️ 比大小</h1>
+  <div class="question" id="cmp-q">哪個比較大？</div>
+  <div class="options" id="cmp-opts"></div>
+  <div class="feedback" id="cmp-fb">按一個數字看看</div>
+  <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
+</div>
+
+<script>
+  let lastPage = 'menu';
+  function showPage(id) {
+    ['menu','num','count','add','cmp'].forEach(p => {
+      const el = document.getElementById(p);
+      el.classList.toggle('hidden', p !== id);
+    });
+    lastPage = id;
+    if (id === 'num') buildNumGrid();
+    if (id === 'count') newCount();
+    if (id === 'add') newAdd();
+    if (id === 'cmp') newCmp();
+  }
+  function goBack() { showPage(lastPage === 'menu' ? 'menu' : 'menu'); }
+
+  // 中文數字發音
+  const zhNum = { 1:'一',2:'二',3:'三',4:'四',5:'五',6:'六',7:'七',8:'八',9:'九',10:'十' };
+  function say(text, lang) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang || 'zh-TW';
+    u.rate = 0.8;
+    window.speechSynthesis.speak(u);
+  }
+
+  // 數字認讀
+  function buildNumGrid() {
+    const grid = document.getElementById('num-grid');
+    grid.innerHTML = '';
+    for (let n = 1; n <= 10; n++) {
+      const b = document.createElement('button');
+      b.className = 'cell';
+      b.innerHTML = `<span class="num">${n}</span><span class="dots">${'●'.repeat(n)}</span>`;
+      b.onclick = () => say(String(n));
+      grid.appendChild(b);
+    }
+  }
+
+  // 點數配對
+  const fruits = ['🍎','🍊','🍌','🍇','🍉','🍓'];
+  function newCount() {
+    const fb = document.getElementById('count-fb');
+    fb.className = 'feedback'; fb.innerText = '按一個數字看看是否正確';
+    const target = Math.floor(Math.random() * 10) + 1; // 1-10
+    const fruit = fruits[Math.floor(Math.random() * fruits.length)];
+    document.getElementById('count-display').innerText = fruit.repeat(target);
+    // 三個選項：正確 + 兩個鄰近錯值
+    const opts = [target];
+    let wrong1 = target - 1 >= 1 ? target - 1 : target + 1;
+    let wrong2 = target + 1 <= 10 ? target + 1 : target - 2;
+    if (wrong2 === wrong1) wrong2 = wrong1 === 1 ? 3 : wrong1 - 2;
+    opts.push(wrong1, wrong2);
+    opts.sort(() => Math.random() - 0.5);
+    const box = document.getElementById('count-opts');
+    box.innerHTML = '';
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerText = o;
+      b.onclick = () => {
+        if (o === target) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 太棒啦！'; say('答對了'); }
+        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再想想，數數看'; say('再想想'); }
+      };
+      box.appendChild(b);
+    });
+  }
+
+  // 加法
+  function newAdd() {
+    const fb = document.getElementById('add-fb');
+    fb.className = 'feedback'; fb.innerText = '按一個答案看看是否正確';
+    const a = Math.floor(Math.random() * 5) + 1;
+    const b = Math.floor(Math.random() * 5) + 1;
+    document.getElementById('add-q').innerText = `${a} + ${b} = ?`;
+    const answer = a + b;
+    const opts = [answer, answer + 1, Math.max(1, answer - 1)];
+    opts.sort(() => Math.random() - 0.5);
+    const box = document.getElementById('add-opts');
+    box.innerHTML = '';
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerText = o;
+      b.onclick = () => {
+        if (o === answer) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say(zhNum[answer] || String(answer)); }
+        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再試一次'; say('再試一次'); }
+      };
+      box.appendChild(b);
+    });
+  }
+
+  // 比大小
+  function newCmp() {
+    const fb = document.getElementById('cmp-fb');
+    fb.className = 'feedback'; fb.innerText = '按一個數字看看';
+    const a = Math.floor(Math.random() * 9) + 1;
+    let b = Math.floor(Math.random() * 9) + 1;
+    while (b === a) b = Math.floor(Math.random() * 9) + 1;
+    const bigger = Math.max(a, b);
+    document.getElementById('cmp-q').innerText = `${a} 和 ${b} 哪個比較大？`;
+    const opts = [a, b];
+    opts.sort(() => Math.random() - 0.5);
+    const box = document.getElementById('cmp-opts');
+    box.innerHTML = '';
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerText = o;
+      b.onclick = () => {
+        if (o === bigger) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say('答對了'); }
+        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = `答案是 ${bigger}`; say(String(bigger)); }
+      };
+      box.appendChild(b);
+    });
+  }
+</script>
+</body>
+</html>
