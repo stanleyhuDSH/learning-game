@@ -11,10 +11,12 @@ learning_game/
 ├── LEARNING_GAME.md    注音/字母遊戲的開發記錄
 ├── shared/             共用資源
 │   └── sounds/         注音 F1–F37.WAV、英文字母 en/A–Z.m4a
-├── phonics/            注音＋英文字母遊戲（現有）
+├── phonics/            注音＋英文字母遊戲
 │   └── index.html
-├── math/               數學遊戲（尚未建立）
-└── english/            英文遊戲（尚未建立）
+├── math/               數學遊戲（數字認讀、點數、加法、比大小）
+│   └── index.html
+└── english/            英文遊戲（字母、動物、顏色、數字）
+    └── index.html
 ```
 
 ## 怎麼跑

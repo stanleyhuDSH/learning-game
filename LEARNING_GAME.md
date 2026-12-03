@@ -10,7 +10,8 @@
 | ABC 字母發音 | ✅ | A-Z，對應 `sounds/en/A.m4a`–`Z.m4a` |
 | 日常生活練習 (中) | ✅ | 37 個詞彙，按注音順序排列，中文左/英文右，目標注音標紅 |
 | 英文日常生活 (英) | ✅ | 26 個 A-Z 新詞彙，英文左/中文右，英文單字首字母標紅 |
-| 123 數學 | ❌ | 已移除 |
+| 數學小樂園 | ✅ | 數字認讀、點數配對、加法、比大小（math/index.html） |
+| 英文小樂園 | ✅ | 字母發音、動物、顏色、數字（english/index.html） |
 | 聲調符號 | ✅ | 藍色按鈕，不可點擊，無聲音 |
 | 返回導航 | ✅ | `lastMenu` 記憶上一個選單 |
 | 響應式自適應 | ✅ | 手機 iPhone / 平板 iPad mini 全螢幕自適應 |
@@ -53,8 +54,10 @@ projects/learning_game/
 │           ├── A.m4a ~ Z.m4a   # 英文字母發音 (26 個)
 ├── phonics/
 │   └── index.html          # 注音＋字母遊戲（單一 HTML，含 CSS/JS）
-├── math/                   # 數學遊戲（尚未建立）
-└── english/                # 英文遊戲（尚未建立）
+├── math/
+│   └── index.html          # 數學遊戲（數字認讀、點數、加法、比大小）
+└── english/
+    └── index.html          # 英文遊戲（字母、動物、顏色、數字）
 ```
 
 ---
@@ -143,6 +146,9 @@ https://您的使用者名稱.github.io/learning-game/
 - 建立獨立 `enDailyItems` 陣列 (26 個 A-Z 詞彙)
 - 實作兩種練習模式的不同佈局與紅色標記邏輯
 - 聲調符號分離為藍色不可點擊按鈕
-- 移除 123 數學模組
 - 加入響應式 viewport 與媒體查詢 (手機/平板自適應)
 - 部署至 GitHub Pages (Public)
+- 音檔從根目錄 `sounds/` 搬移至 `shared/sounds/`，phonics 更新相對路徑
+- 新增 `math/index.html`：數字認讀、點數配對、加法、比大小（TTS 中文發音）
+- 新增 `english/index.html`：字母發音（本地音檔）、動物、顏色、數字（TTS 英文發音）
+- 入口頁 `index.html`：數學/英文卡片改為可點擊連結
