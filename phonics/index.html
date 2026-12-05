@@ -76,7 +76,10 @@
 <!-- 詞彙詳細學習頁面 -->
 <div class="container hidden" id="item-page">
     <h1 id="item-title">詞彙</h1>
-    <div id="item-visual" style="margin: 10px auto; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; background: #fff5f5; border-radius: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); font-size: 60px;">🍎</div>
+    <div id="item-visual" style="margin: 10px auto; width: 160px; height: 160px; border-radius: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); overflow: hidden; background: #fff5f5; display: flex; align-items: center; justify-content: center;">
+      <img id="item-visual-img" src="" alt="" style="width: 100%; height: 100%; object-fit: contain; object-position: center; display: none;">
+      <span id="item-visual-emoji" style="font-size: 70px;">🍎</span>
+    </div>
     
     <div style="display: flex; gap: 15px; justify-content: center;">
         <!-- 英文區塊 (移至左側) -->
@@ -227,6 +230,19 @@
             itemTitle.innerText = item.zh.word + " (" + item.en.word + ")";
         }
         document.getElementById('item-visual').innerText = item.icon;
+        
+        // 嘗試顯示真實照片，沒有則顯示 emoji
+        const itemVisualImg = document.getElementById('item-visual-img');
+        const itemVisualEmoji = document.getElementById('item-visual-emoji');
+        const itemImgSrc = '../phonics/images/' + item.id + '.jpg';
+        itemVisualImg.src = itemImgSrc;
+        itemVisualImg.style.display = 'block';
+        itemVisualEmoji.style.display = 'none';
+        itemVisualImg.onerror = () => {
+          itemVisualImg.style.display = 'none';
+          itemVisualEmoji.style.display = 'block';
+          itemVisualEmoji.innerText = item.icon;
+        };
         
         const zhGrid = document.getElementById('zh-grid');
         const enGrid = document.getElementById('en-grid');
