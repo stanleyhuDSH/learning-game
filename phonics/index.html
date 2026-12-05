@@ -384,12 +384,23 @@
         }
     }
 
+    function getBestEnVoice() {
+        const voices = window.speechSynthesis.getVoices();
+        return voices.find(v => v.lang.startsWith('en-US')) ||
+               voices.find(v => v.lang.startsWith('en-GB')) ||
+               voices.find(v => v.lang.startsWith('en')) ||
+               null;
+    }
+
     function speakEn(text) {
         window.speechSynthesis.cancel();
         const msg = new SpeechSynthesisUtterance(text);
-        msg.lang = 'en-US';
-        msg.pitch = 0.9;
-        msg.rate = 0.7;
+        const voice = getBestEnVoice();
+        if (voice) { msg.voice = voice; msg.lang = voice.lang; }
+        else { msg.lang = 'en-US'; }
+        msg.pitch = 1.05;
+        msg.rate = 0.85;
+        msg.volume = 1.0;
         window.speechSynthesis.speak(msg);
     }
 </script>

@@ -41,26 +41,44 @@
   .grid { display: grid; gap: 10px; margin-top: 14px; grid-template-columns: repeat(4, 1fr); }
   .grid-2 { grid-template-columns: repeat(2, 1fr); }
   .card {
-    padding: 16px 8px; background: #fff; border: 2px solid #f8b6d0;
+    position: relative; background: #fff; border: 2px solid #f8b6d0;
     border-radius: 16px; cursor: pointer; text-align: center;
-    transition: transform .1s, background .15s;
+    transition: transform .1s, box-shadow .15s;
     box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    overflow: hidden;
   }
-  .card:hover { background: #fff0f8; transform: scale(1.03); }
+  .card:hover { transform: scale(1.03); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
   .card:active { transform: scale(0.96); }
-  .card .emoji { font-size: 38px; display: block; }
-  .card .word { font-size: 22px; font-weight: 800; color: #d63384; margin-top: 4px; display: block; }
-  .card .zh { font-size: 14px; color: #888; display: block; }
+  .card-img {
+    width: 100%; height: 90px; object-fit: cover; display: block;
+  }
+  .card-img-placeholder {
+    width: 100%; height: 90px; background: #f0f0f0; display: flex;
+    align-items: center; justify-content: center; font-size: 38px;
+  }
+  .card .word {
+    font-size: 20px; font-weight: 800; color: #d63384; margin: 8px 4px 2px; display: block;
+  }
+  .card .zh {
+    font-size: 13px; color: #888; margin: 0 4px 8px; display: block;
+  }
   .card.big { border-color: #b8a9ff; }
-  .card.big .letter { font-size: 40px; font-weight: 900; color: #7b68ee; display: block; }
+  .card.big .letter {
+    font-size: 44px; font-weight: 900; color: #7b68ee;
+    display: flex; align-items: center; justify-content: center;
+    height: 110px;
+  }
   .hint { margin: 12px 0; font-size: 16px; color: #888; text-align: center; }
+  .loading { font-size: 12px; color: #aaa; margin-top: 4px; }
   @media (max-width: 600px) {
     .container { padding: 14px; }
     h1 { font-size: 1.7em; }
     .btn-menu { font-size: 16px; padding: 14px 8px; min-height: 72px; }
     .grid { grid-template-columns: repeat(3, 1fr); }
-    .card .emoji { font-size: 32px; }
     .card .word { font-size: 18px; }
+    .card-img { height: 70px; }
+    .card-img-placeholder { height: 70px; font-size: 32px; }
+    .card.big .letter { font-size: 36px; height: 90px; }
   }
 </style>
 </head>
@@ -115,21 +133,39 @@
   }
   function goBack() { showPage('menu'); }
 
+  // 改善英文發音：優先選擇較好的英文語音，調整參數
+  function getBestEnVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    // 優先選擇 en-US 或 en-GB 的語音
+    return voices.find(v => v.lang.startsWith('en-US')) ||
+           voices.find(v => v.lang.startsWith('en-GB')) ||
+           voices.find(v => v.lang.startsWith('en')) ||
+           null;
+  }
+
   function speakEn(text) {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.8;
-    u.pitch = 1.0;
+    const voice = getBestEnVoice();
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
+    else { u.lang = 'en-US'; }
+    u.rate = 0.85;
+    u.pitch = 1.05;
+    u.volume = 1.0;
     window.speechSynthesis.speak(u);
+  }
+
+  // 優先本地音檔，沒有才用 TTS
+  function playSoundOrTts(audioPath, text) {
+    window.speechSynthesis.cancel();
+    const a = new Audio(audioPath);
+    a.onerror = () => speakEn(text);
+    a.play().catch(() => speakEn(text));
   }
 
   // 字母：本地音檔優先，fallback TTS
   function playLetter(letter) {
-    window.speechSynthesis.cancel();
-    const a = new Audio('../shared/sounds/en/' + letter + '.m4a');
-    a.onerror = () => speakEn(letter);
-    a.play().catch(() => speakEn(letter));
+    playSoundOrTts('../shared/sounds/en/' + letter + '.m4a', letter);
   }
 
   const abcGrid = document.getElementById('abc-grid');
@@ -141,20 +177,33 @@
     abcGrid.appendChild(c);
   });
 
+  // 動物：使用真實照片 (img1-10.jpg)，發音優先本地音檔，沒有才 TTS
   const animals = [
-    ['🐶','Dog','狗'], ['🐱','Cat','貓'], ['🐘','Elephant','大象'],
-    ['🐼','Panda','熊貓'], ['🦁','Lion','獅子'], ['🐟','Fish','魚'],
-    ['🐒','Monkey','猴子'], ['🐷','Pig','豬'], ['🐴','Horse','馬'],
-    ['🐦','Bird','鳥']
+    {img:'img1.jpg', word:'Dog', zh:'狗'},
+    {img:'img2.jpg', word:'Cat', zh:'貓'},
+    {img:'img3.jpg', word:'Elephant', zh:'大象'},
+    {img:'img4.jpg', word:'Panda', zh:'熊貓'},
+    {img:'img5.jpg', word:'Lion', zh:'獅子'},
+    {img:'img6.jpg', word:'Fish', zh:'魚'},
+    {img:'img7.jpg', word:'Monkey', zh:'猴子'},
+    {img:'img8.jpg', word:'Pig', zh:'豬'},
+    {img:'img9.jpg', word:'Horse', zh:'馬'},
+    {img:'img10.jpg', word:'Bird', zh:'鳥'}
   ];
-  animals.forEach(([e, w, z]) => {
+  animals.forEach((item, i) => {
     const c = document.createElement('button');
     c.className = 'card';
-    c.innerHTML = `<span class="emoji">${e}</span><span class="word">${w}</span><span class="zh">${z}</span>`;
-    c.onclick = () => speakEn(w);
+    c.innerHTML = `
+      <img class="card-img" src="images/${item.img}" alt="${item.word}" onerror="this.style.display='none'; this.parentNode.querySelector('.card-img-placeholder').style.display='flex';">
+      <div class="card-img-placeholder" style="display:none;">${'🐶🐱🐘🐼🦁🐟🐒🐷🐴🐦'[i]}</div>
+      <span class="word">${item.word}</span>
+      <span class="zh">${item.zh}</span>
+    `;
+    c.onclick = () => playSoundOrTts('../shared/sounds/en/' + item.word.charAt(0).toLowerCase() + '.m4a', item.word);
     document.getElementById('animals-grid').appendChild(c);
   });
 
+  // 顏色：色塊卡片，發音 TTS
   const colors = [
     ['#ff5252','Red','紅'], ['#ffd166','Yellow','黃'], ['#54a0ff','Blue','藍'],
     ['#0a7a5a','Green','綠'], ['#ff9f43','Orange','橘'], ['#c56cf0','Purple','紫'],
@@ -166,11 +215,16 @@
     c.className = 'card';
     c.style.background = bg;
     c.style.border = '2px solid rgba(0,0,0,0.15)';
-    c.innerHTML = `<span class="emoji" style="font-size:30px;filter:${w==='White'||w==='Black'?'grayscale(0)':''}">🎨</span><span class="word" style="color:${bg==='#f4f4f4'?'#333':'#fff'}">${w}</span><span class="zh" style="color:${bg==='#f4f4f4'?'#666':'rgba(255,255,255,0.85)'}">${z}</span>`;
+    c.innerHTML = `
+      <div class="card-img-placeholder" style="font-size:38px;">🎨</div>
+      <span class="word" style="color:${bg==='#f4f4f4'?'#333':'#fff'}">${w}</span>
+      <span class="zh" style="color:${bg==='#f4f4f4'?'#666':'rgba(255,255,255,0.85)'}">${z}</span>
+    `;
     c.onclick = () => speakEn(w);
     document.getElementById('colors-grid').appendChild(c);
   });
 
+  // 數字：卡片，發音 TTS
   const nums = [
     ['1️⃣','One','一'], ['2️⃣','Two','二'], ['3️⃣','Three','三'],
     ['4️⃣','Four','四'], ['5️⃣','Five','五'], ['6️⃣','Six','六'],
@@ -180,10 +234,19 @@
   nums.forEach(([e, w, z]) => {
     const c = document.createElement('button');
     c.className = 'card';
-    c.innerHTML = `<span class="emoji">${e}</span><span class="word">${w}</span><span class="zh">${z}</span>`;
+    c.innerHTML = `
+      <div class="card-img-placeholder" style="font-size:38px;">${e}</div>
+      <span class="word">${w}</span>
+      <span class="zh">${z}</span>
+    `;
     c.onclick = () => speakEn(w);
     document.getElementById('num-grid').appendChild(c);
   });
+
+  // 等語音列表載入完成後，重新選擇最佳語音
+  window.speechSynthesis.onvoiceschanged = () => {
+    // 語音列表已更新，下次 speakEn 會自動選擇
+  };
 </script>
 </body>
 </html>
