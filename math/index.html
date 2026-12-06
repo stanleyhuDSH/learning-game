@@ -184,24 +184,32 @@
     if (id === 'sub') newSub();
     if (id === 'cmp') newCmp();
   }
-  function goBack() { showPage(lastPage === 'menu' ? 'menu' : 'menu'); }
+  function goBack() { showPage('menu'); }
 
   // 中文數字發音
   const zhNum = { 1:'一',2:'二',3:'三',4:'四',5:'五',6:'六',7:'七',8:'八',9:'九',10:'十' };
   function say(text, lang) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang || 'zh-TW';
-    u.rate = 0.8;
-    window.speechSynthesis.speak(u);
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang || 'zh-TW';
+      u.rate = 0.8;
+      window.speechSynthesis.speak(u);
+    } catch(e) {
+      console.log('語音合成不可用:', e);
+    }
   }
 
   function speakEn(text) {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US';
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    } catch(e) {
+      console.log('語音合成不可用:', e);
+    }
   }
 
   // 數字認讀

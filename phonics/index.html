@@ -95,7 +95,7 @@
             <button id="zh-word-btn" style="background-color: #f1c40f; color: white; border: none; padding: 8px 15px; margin-top: 10px; font-size: 16px; border-radius: 10px; cursor: pointer; font-weight: bold;">🔊 聽中文</button>
         </div>
     </div>
-    <div class="btn-back" style="margin-top: 20px;" onclick="showPage('menu')">🏠 回選單</div>
+    <div class="btn-back" onclick="showPage('menu')">🏠 回選單</div>
 </div>
 
 <div class="container hidden" id="zh">
@@ -108,13 +108,13 @@
             });
         </script>
     </div>
-    <div class="btn-back" onclick="showPage('menu')">🏠 回首頁</div>
+    <div class="btn-back" onclick="showPage('menu')">🏠 回選單</div>
 </div>
 
 <div class="container hidden" id="en">
     <h1>ABC 字母表</h1>
     <div class="grid" id="en-letter-grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px;"></div>
-    <div class="btn-back" onclick="showPage('menu')">🏠 回首頁</div>
+    <div class="btn-back" onclick="showPage('menu')">🏠 回選單</div>
 </div>
 
 <script>
@@ -367,13 +367,17 @@
     }
 
     function playSound(file) {
-        window.speechSynthesis.cancel();
-        const audio = new Audio('../shared/sounds/' + file);
-        audio.play().catch(() => {
+        try {
+          window.speechSynthesis.cancel();
+          const audio = new Audio('../shared/sounds/' + file);
+          audio.play().catch(() => {
             // 音檔播放失敗時，fallback 到 TTS
             const text = file.replace('.WAV', '').replace('.m4a', '').replace('en/', '');
             speakEn(text);
-        });
+          });
+        } catch(e) {
+          console.log('音檔播放錯誤:', e);
+        }
     }
 
     const zhMap = {
@@ -417,16 +421,20 @@
     }
 
     function speakEn(text) {
-        window.speechSynthesis.cancel();
-        const msg = new SpeechSynthesisUtterance(text);
-        const voice = getBestEnVoice();
-        if (voice) { msg.voice = voice; msg.lang = voice.lang; }
-        else { msg.lang = 'en-US'; }
-        // 單字發音參數：自然語調，避免破音
-        msg.pitch = 1.0;
-        msg.rate = 0.95;
-        msg.volume = 0.95;
-        window.speechSynthesis.speak(msg);
+        try {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(text);
+          const voice = getBestEnVoice();
+          if (voice) { msg.voice = voice; msg.lang = voice.lang; }
+          else { msg.lang = 'en-US'; }
+          // 單字發音參數：自然語調，避免破音
+          msg.pitch = 1.0;
+          msg.rate = 0.95;
+          msg.volume = 0.95;
+          window.speechSynthesis.speak(msg);
+        } catch(e) {
+          console.log('語音合成錯誤:', e);
+        }
     }
 </script>
 </body>
