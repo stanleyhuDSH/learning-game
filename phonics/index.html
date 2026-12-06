@@ -95,7 +95,7 @@
             <button id="zh-word-btn" style="background-color: #f1c40f; color: white; border: none; padding: 8px 15px; margin-top: 10px; font-size: 16px; border-radius: 10px; cursor: pointer; font-weight: bold;">🔊 聽中文</button>
         </div>
     </div>
-    <div class="btn-back" style="margin-top: 20px;" onclick="goBack()">🔙 回上頁</div>
+    <div class="btn-back" style="margin-top: 20px;" onclick="showPage('menu')">🏠 回選單</div>
 </div>
 
 <div class="container hidden" id="zh">
@@ -184,7 +184,7 @@
         { id: 'zebra', icon: '🦓', zh: { word: '斑馬', target: 'ㄅ', groups: [{char: '斑', parts: ['ㄅ', 'ㄢ']}, {char: '馬', parts: ['ㄇ', 'ㄚ', 'ˇ']}] }, en: { word: 'Zebra', parts: ['Z', 'E', 'B', 'R', 'A'] } }
     ];
 
-    let lastMenu = 'daily-menu';
+    let lastMenu = 'menu';
 
     window.onload = function() {
         const dailyContainer = document.getElementById('daily-buttons-container');
