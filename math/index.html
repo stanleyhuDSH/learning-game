@@ -241,11 +241,22 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
-        // 禁用所有選項
-        Array.from(box.children).forEach(btn => btn.disabled = true);
-        if (o === target) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 太棒啦！'; say('答對了'); }
-        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再想想，數數看'; say('再想想'); }
-        nextBtn.disabled = false;
+        if (o === target) {
+          // 答對：禁用所有選項，顯示正確，啟用下一題
+          Array.from(box.children).forEach(btn => btn.disabled = true);
+          b.classList.add('right');
+          fb.className = 'feedback good';
+          fb.innerText = '🎉 太棒啦！';
+          say('答對了');
+          nextBtn.disabled = false;
+        } else {
+          // 答錯：只禁用該選項，標記錯誤，讓用戶可繼續再試一次
+          b.disabled = true;
+          b.classList.add('wrong');
+          fb.className = 'feedback bad';
+          fb.innerText = '再想想，數數看';
+          say('再想想');
+        }
       };
       box.appendChild(b);
     });
@@ -270,10 +281,20 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
-        Array.from(box.children).forEach(btn => btn.disabled = true);
-        if (o === answer) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say(zhNum[answer] || String(answer)); }
-        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再試一次'; say('再試一次'); }
-        nextBtn.disabled = false;
+        if (o === answer) {
+          Array.from(box.children).forEach(btn => btn.disabled = true);
+          b.classList.add('right');
+          fb.className = 'feedback good';
+          fb.innerText = '🎉 答對了！';
+          say(zhNum[answer] || String(answer));
+          nextBtn.disabled = false;
+        } else {
+          b.disabled = true;
+          b.classList.add('wrong');
+          fb.className = 'feedback bad';
+          fb.innerText = '再試一次';
+          say('再試一次');
+        }
       };
       box.appendChild(b);
     });
@@ -300,10 +321,20 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
-        Array.from(box.children).forEach(btn => btn.disabled = true);
-        if (o === answer) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say(zhNum[answer] || String(answer)); }
-        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再試一次'; say('再試一次'); }
-        nextBtn.disabled = false;
+        if (o === answer) {
+          Array.from(box.children).forEach(btn => btn.disabled = true);
+          b.classList.add('right');
+          fb.className = 'feedback good';
+          fb.innerText = '🎉 答對了！';
+          say(zhNum[answer] || String(answer));
+          nextBtn.disabled = false;
+        } else {
+          b.disabled = true;
+          b.classList.add('wrong');
+          fb.className = 'feedback bad';
+          fb.innerText = '再試一次';
+          say('再試一次');
+        }
       };
       box.appendChild(b);
     });
@@ -329,10 +360,20 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
-        Array.from(box.children).forEach(btn => btn.disabled = true);
-        if (o === bigger) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say('答對了'); }
-        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = `答案是 ${bigger}`; say(String(bigger)); }
-        nextBtn.disabled = false;
+        if (o === bigger) {
+          Array.from(box.children).forEach(btn => btn.disabled = true);
+          b.classList.add('right');
+          fb.className = 'feedback good';
+          fb.innerText = '🎉 答對了！';
+          say('答對了');
+          nextBtn.disabled = false;
+        } else {
+          b.disabled = true;
+          b.classList.add('wrong');
+          fb.className = 'feedback bad';
+          fb.innerText = `再想想，答案是 ${Math.max(a, b)}`;
+          say('再想想');
+        }
       };
       box.appendChild(b);
     });
