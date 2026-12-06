@@ -113,14 +113,7 @@
 
 <div class="container hidden" id="en">
     <h1>ABC 字母表</h1>
-    <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px;">
-        <script>
-            const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-            alphabet.forEach(letter => {
-                document.write(`<button class="btn-item" style="font-size: 24px; padding: 15px;" onclick="playSound('en/${letter}.m4a')">${letter}</button>`);
-            });
-        </script>
-    </div>
+    <div class="grid" id="en-letter-grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px;"></div>
     <div class="btn-back" onclick="showPage('menu')">🏠 回首頁</div>
 </div>
 
@@ -213,6 +206,19 @@
             btnEn.innerHTML = `${item.icon} ${item.en.word}`;
             btnEn.onclick = () => loadCombinedItem(item.id, 'en-daily-menu', enDailyItems);
             enDailyContainer.appendChild(btnEn);
+        });
+
+        // 建立英文字母按鈕 (A-Z)
+        const enLetterGrid = document.getElementById('en-letter-grid');
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+        alphabet.forEach(letter => {
+            const btn = document.createElement('button');
+            btn.className = 'btn-item';
+            btn.style.fontSize = '24px';
+            btn.style.padding = '15px';
+            btn.innerText = letter;
+            btn.onclick = () => playSound('en/' + letter + '.m4a');
+            enLetterGrid.appendChild(btn);
         });
     };
 
@@ -363,7 +369,11 @@
     function playSound(file) {
         window.speechSynthesis.cancel();
         const audio = new Audio('../shared/sounds/' + file);
-        audio.play();
+        audio.play().catch(() => {
+            // 音檔播放失敗時，fallback 到 TTS
+            const text = file.replace('.WAV', '').replace('.m4a', '').replace('en/', '');
+            speakEn(text);
+        });
     }
 
     const zhMap = {
