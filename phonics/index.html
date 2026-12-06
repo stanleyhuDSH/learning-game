@@ -229,8 +229,6 @@
         } else {
             itemTitle.innerText = item.zh.word + " (" + item.en.word + ")";
         }
-        document.getElementById('item-visual').innerText = item.icon;
-        
         // 嘗試顯示真實照片，沒有則顯示 emoji
         const itemVisualImg = document.getElementById('item-visual-img');
         const itemVisualEmoji = document.getElementById('item-visual-emoji');
@@ -238,10 +236,10 @@
         itemVisualImg.src = itemImgSrc;
         itemVisualImg.style.display = 'block';
         itemVisualEmoji.style.display = 'none';
+        itemVisualEmoji.innerText = item.icon;
         itemVisualImg.onerror = () => {
           itemVisualImg.style.display = 'none';
           itemVisualEmoji.style.display = 'block';
-          itemVisualEmoji.innerText = item.icon;
         };
         
         const zhGrid = document.getElementById('zh-grid');
