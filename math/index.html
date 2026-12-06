@@ -16,6 +16,7 @@
     background: rgba(255,255,255,0.92);
     padding: 20px; border-radius: 24px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    overflow-wrap: break-word;
   }
   h1 { color: #ff6347; font-size: 2.1em; margin-bottom: 14px; text-align: center; }
   .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -32,6 +33,7 @@
   .b-count { background: #54a0ff; }
   .b-add { background: #10ac84; }
   .b-cmp { background: #ee5253; }
+  .b-sub { background: #8e44ad; }
   .btn-back {
     display: inline-block; margin-top: 22px; padding: 14px 28px;
     background: #888; color: #fff; border: none; border-radius: 20px;
@@ -39,26 +41,28 @@
   }
   .hidden { display: none; }
   .grid {
-    display: grid; gap: 10px; margin-top: 14px;
+    display: grid; gap: 8px; margin-top: 14px;
     grid-template-columns: repeat(5, 1fr);
   }
-  .grid-3 { grid-template-columns: repeat(3, 1fr); }
-  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
   .cell {
-    padding: 18px 6px; background: #fff; border: 2px solid #ffd166;
-    border-radius: 16px; cursor: pointer; font-size: 30px; text-align: center;
+    padding: 14px 4px; background: #fff; border: 2px solid #ffd166;
+    border-radius: 16px; cursor: pointer; text-align: center;
     transition: transform .1s, background .2s;
     box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    min-height: 90px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
   .cell:hover { background: #fff8e1; transform: scale(1.04); }
   .cell:active { transform: scale(0.96); }
-  .cell .num { font-size: 34px; font-weight: 800; color: #ff6347; display: block; }
-  .cell .dots { font-size: 18px; letter-spacing: 2px; display: block; margin-top: 4px; }
-  .cell .fruit { font-size: 28px; }
+  .cell .num { font-size: 28px; font-weight: 800; color: #ff6347; line-height: 1; }
+  .cell .dots { font-size: 16px; letter-spacing: 2px; line-height: 1; margin-top: 4px; }
+  .cell .fruit { font-size: 24px; line-height: 1; }
   .question {
     margin: 16px 0; padding: 18px; background: #e8f5ff;
     border: 2px dashed #54a0ff; border-radius: 18px;
-    font-size: 32px; font-weight: bold; color: #2b3a4a; text-align: center;
+    font-size: 30px; font-weight: bold; color: #2b3a4a; text-align: center;
+    word-break: break-all;
   }
   .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
   .opt {
@@ -77,16 +81,34 @@
   }
   .feedback.good { background: #d4f7d4; color: #0a7a5a; }
   .feedback.bad { background: #ffd6d6; color: #a02828; }
+  .next-btn {
+    margin-top: 16px; padding: 16px 24px; background: #ff9f43; color: #fff;
+    border: none; border-radius: 18px; font-size: 20px; font-weight: bold;
+    cursor: pointer; width: 100%; transition: transform .1s;
+  }
+  .next-btn:hover { transform: scale(1.02); background: #ff8c32; }
+  .next-btn:active { transform: scale(0.98); }
+  .next-btn:disabled { background: #ccc; cursor: not-allowed; }
   @media (max-width: 600px) {
     .container { padding: 14px; }
     h1 { font-size: 1.7em; }
     .btn-menu { font-size: 16px; padding: 14px 8px; min-height: 72px; }
-    .grid { grid-template-columns: repeat(3, 1fr); }
-    .grid-3, .grid-4 { grid-template-columns: repeat(3, 1fr); }
-    .cell { font-size: 24px; padding: 12px 4px; }
-    .cell .num { font-size: 26px; }
-    .question { font-size: 24px; padding: 14px; }
-    .opt { font-size: 24px; padding: 14px; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .cell { font-size: 24px; padding: 10px 2px; min-height: 75px; }
+    .cell .num { font-size: 22px; }
+    .cell .dots { font-size: 14px; margin-top: 2px; }
+    .cell .fruit { font-size: 20px; }
+    .question { font-size: 22px; padding: 14px; }
+    .opt { font-size: 24px; padding: 16px; }
+    .next-btn { font-size: 18px; padding: 14px; }
+  }
+  @media (min-width: 601px) and (max-width: 1024px) {
+    .container { padding: 18px; }
+    .grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .cell { padding: 12px 4px; min-height: 85px; }
+    .cell .num { font-size: 24px; }
+    .cell .dots { font-size: 14px; margin-top: 3px; }
   }
 </style>
 </head>
@@ -98,6 +120,7 @@
     <button class="btn-menu b-num" onclick="showPage('num')">1️⃣ 數字認讀</button>
     <button class="btn-menu b-count" onclick="showPage('count')">🍎 點數配對</button>
     <button class="btn-menu b-add" onclick="showPage('add')">➕ 加法</button>
+    <button class="btn-menu b-sub" onclick="showPage('sub')">➖ 減法</button>
     <button class="btn-menu b-cmp" onclick="showPage('cmp')">⚖️ 比大小</button>
   </div>
   <div class="btn-back" onclick="goBack()">🏠 回選單</div>
@@ -116,6 +139,7 @@
   <div class="question" id="count-display">🍊🍊🍊</div>
   <div class="options" id="count-opts"></div>
   <div class="feedback" id="count-fb">按一個數字看看是否正確</div>
+  <button class="next-btn" id="count-next" onclick="newCount()" disabled>下一題 ➡️</button>
   <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
 </div>
 
@@ -124,6 +148,16 @@
   <div class="question" id="add-q">2 + 3 = ?</div>
   <div class="options" id="add-opts"></div>
   <div class="feedback" id="add-fb">按一個答案看看是否正確</div>
+  <button class="next-btn" id="add-next" onclick="newAdd()" disabled>下一題 ➡️</button>
+  <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
+</div>
+
+<div class="container hidden" id="sub">
+  <h1>➖ 減法</h1>
+  <div class="question" id="sub-q">5 - 3 = ?</div>
+  <div class="options" id="sub-opts"></div>
+  <div class="feedback" id="sub-fb">按一個答案看看是否正確</div>
+  <button class="next-btn" id="sub-next" onclick="newSub()" disabled>下一題 ➡️</button>
   <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
 </div>
 
@@ -132,13 +166,14 @@
   <div class="question" id="cmp-q">哪個比較大？</div>
   <div class="options" id="cmp-opts"></div>
   <div class="feedback" id="cmp-fb">按一個數字看看</div>
+  <button class="next-btn" id="cmp-next" onclick="newCmp()" disabled>下一題 ➡️</button>
   <div class="btn-back" onclick="goBack()">🔙 回上頁</div>
 </div>
 
 <script>
   let lastPage = 'menu';
   function showPage(id) {
-    ['menu','num','count','add','cmp'].forEach(p => {
+    ['menu','num','count','add','sub','cmp'].forEach(p => {
       const el = document.getElementById(p);
       el.classList.toggle('hidden', p !== id);
     });
@@ -146,6 +181,7 @@
     if (id === 'num') buildNumGrid();
     if (id === 'count') newCount();
     if (id === 'add') newAdd();
+    if (id === 'sub') newSub();
     if (id === 'cmp') newCmp();
   }
   function goBack() { showPage(lastPage === 'menu' ? 'menu' : 'menu'); }
@@ -157,6 +193,14 @@
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang || 'zh-TW';
     u.rate = 0.8;
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakEn(text) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.9;
     window.speechSynthesis.speak(u);
   }
 
@@ -177,7 +221,9 @@
   const fruits = ['🍎','🍊','🍌','🍇','🍉','🍓'];
   function newCount() {
     const fb = document.getElementById('count-fb');
+    const nextBtn = document.getElementById('count-next');
     fb.className = 'feedback'; fb.innerText = '按一個數字看看是否正確';
+    nextBtn.disabled = true;
     const target = Math.floor(Math.random() * 10) + 1; // 1-10
     const fruit = fruits[Math.floor(Math.random() * fruits.length)];
     document.getElementById('count-display').innerText = fruit.repeat(target);
@@ -195,8 +241,11 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
+        // 禁用所有選項
+        Array.from(box.children).forEach(btn => btn.disabled = true);
         if (o === target) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 太棒啦！'; say('答對了'); }
         else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再想想，數數看'; say('再想想'); }
+        nextBtn.disabled = false;
       };
       box.appendChild(b);
     });
@@ -205,7 +254,9 @@
   // 加法
   function newAdd() {
     const fb = document.getElementById('add-fb');
+    const nextBtn = document.getElementById('add-next');
     fb.className = 'feedback'; fb.innerText = '按一個答案看看是否正確';
+    nextBtn.disabled = true;
     const a = Math.floor(Math.random() * 5) + 1;
     const b = Math.floor(Math.random() * 5) + 1;
     document.getElementById('add-q').innerText = `${a} + ${b} = ?`;
@@ -219,8 +270,40 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
+        Array.from(box.children).forEach(btn => btn.disabled = true);
         if (o === answer) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say(zhNum[answer] || String(answer)); }
         else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再試一次'; say('再試一次'); }
+        nextBtn.disabled = false;
+      };
+      box.appendChild(b);
+    });
+  }
+
+  // 減法（確保答案為正數，a >= b）
+  function newSub() {
+    const fb = document.getElementById('sub-fb');
+    const nextBtn = document.getElementById('sub-next');
+    fb.className = 'feedback'; fb.innerText = '按一個答案看看是否正確';
+    nextBtn.disabled = true;
+    const a = Math.floor(Math.random() * 5) + 6; // 6-10
+    const b = Math.floor(Math.random() * 5) + 1;  // 1-5
+    // 確保 a >= b
+    if (a < b) { [a, b] = [b, a]; }
+    document.getElementById('sub-q').innerText = `${a} - ${b} = ?`;
+    const answer = a - b;
+    const opts = [answer, answer + 1, Math.max(0, answer - 1)];
+    opts.sort(() => Math.random() - 0.5);
+    const box = document.getElementById('sub-opts');
+    box.innerHTML = '';
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerText = o;
+      b.onclick = () => {
+        Array.from(box.children).forEach(btn => btn.disabled = true);
+        if (o === answer) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say(zhNum[answer] || String(answer)); }
+        else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = '再試一次'; say('再試一次'); }
+        nextBtn.disabled = false;
       };
       box.appendChild(b);
     });
@@ -229,7 +312,9 @@
   // 比大小
   function newCmp() {
     const fb = document.getElementById('cmp-fb');
+    const nextBtn = document.getElementById('cmp-next');
     fb.className = 'feedback'; fb.innerText = '按一個數字看看';
+    nextBtn.disabled = true;
     const a = Math.floor(Math.random() * 9) + 1;
     let b = Math.floor(Math.random() * 9) + 1;
     while (b === a) b = Math.floor(Math.random() * 9) + 1;
@@ -244,8 +329,10 @@
       b.className = 'opt';
       b.innerText = o;
       b.onclick = () => {
+        Array.from(box.children).forEach(btn => btn.disabled = true);
         if (o === bigger) { b.classList.add('right'); fb.className = 'feedback good'; fb.innerText = '🎉 答對了！'; say('答對了'); }
         else { b.classList.add('wrong'); fb.className = 'feedback bad'; fb.innerText = `答案是 ${bigger}`; say(String(bigger)); }
+        nextBtn.disabled = false;
       };
       box.appendChild(b);
     });
