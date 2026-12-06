@@ -422,9 +422,10 @@
         const voice = getBestEnVoice();
         if (voice) { msg.voice = voice; msg.lang = voice.lang; }
         else { msg.lang = 'en-US'; }
-        msg.pitch = 1.05;
-        msg.rate = 0.85;
-        msg.volume = 1.0;
+        // 單字發音參數：自然語調，避免破音
+        msg.pitch = 1.0;
+        msg.rate = 0.95;
+        msg.volume = 0.95;
         window.speechSynthesis.speak(msg);
     }
 </script>
